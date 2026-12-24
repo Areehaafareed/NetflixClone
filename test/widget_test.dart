@@ -1,30 +1,65 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:netflix_app/main.dart';
+import 'package:netflix_app/model/movie_model.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('Movie.fromJson', () {
+    test('parses a movie result', () {
+      final movie = Movie.fromJson({
+        'id': 27205,
+        'title': 'Inception',
+        'overview': 'A thief who steals secrets through dreams.',
+        'poster_path': '/poster.jpg',
+        'backdrop_path': null,
+        'vote_average': 8.4,
+        'release_date': '2010-07-16',
+        'genre_ids': [28, 878],
+      });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+      expect(movie.title, 'Inception');
+      expect(movie.year, '2010');
+      expect(movie.isTv, isFalse);
+      expect(movie.genreIds, [28, 878]);
+      expect(movie.backdropPath, isNull);
+      expect(movie.metaLine, '2010  •  Movie  •  ★ 8.4');
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    test('falls back to name and first_air_date for TV results', () {
+      final show = Movie.fromJson({
+        'id': 70523,
+        'name': 'Dark',
+        'overview': '',
+        'poster_path': null,
+        'vote_average': 0,
+        'first_air_date': '2017-12-01',
+        'genre_ids': <int>[],
+      }, defaultType: 'tv');
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+      expect(show.title, 'Dark');
+      expect(show.isTv, isTrue);
+      expect(show.year, '2017');
+      expect(show.metaLine, '2017  •  TV Show');
+    });
+
+    test('toJson round-trips through fromJson (used by My List storage)', () {
+      final original = Movie.fromJson({
+        'id': 1,
+        'title': 'Round Trip',
+        'overview': 'x',
+        'poster_path': '/a.jpg',
+        'vote_average': 6.5,
+        'release_date': '2020-01-02',
+        'genre_ids': [18],
+      });
+
+      final copy = Movie.fromJson(original.toJson());
+
+      expect(copy.id, original.id);
+      expect(copy.title, original.title);
+      expect(copy.posterPath, original.posterPath);
+      expect(copy.voteAverage, original.voteAverage);
+      expect(copy.releaseDate, original.releaseDate);
+      expect(copy.genreIds, original.genreIds);
+      expect(copy.mediaType, original.mediaType);
+    });
   });
 }
