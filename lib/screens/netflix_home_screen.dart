@@ -3,10 +3,14 @@ import 'package:netflix_app/common/app_theme.dart';
 import 'package:netflix_app/model/movie_model.dart';
 import 'package:netflix_app/screens/genre_results_screen.dart';
 import 'package:netflix_app/services/api_services.dart';
+import 'package:netflix_app/services/free_catalog.dart';
 import 'package:netflix_app/services/my_list_service.dart';
+import 'package:netflix_app/services/playback.dart';
+import 'package:netflix_app/widgets/continue_watching_row.dart';
 import 'package:netflix_app/widgets/movie_card.dart';
 import 'package:netflix_app/widgets/movie_row.dart';
 import 'package:netflix_app/widgets/my_list_button.dart';
+import 'package:netflix_app/widgets/nightreel_logo.dart';
 import 'package:netflix_app/widgets/status_views.dart';
 
 class HomeData {
@@ -32,7 +36,12 @@ class NetflixHomeScreen extends StatefulWidget {
   State<NetflixHomeScreen> createState() => _NetflixHomeScreenState();
 }
 
-class _NetflixHomeScreenState extends State<NetflixHomeScreen> {
+class _NetflixHomeScreenState extends State<NetflixHomeScreen>
+    with AutomaticKeepAliveClientMixin {
+  // Keeps this tab's state when the user switches to another tab.
+  @override
+  bool get wantKeepAlive => true;
+
   String _mediaType = "movie"; // "movie" or "tv"
   late Future<HomeData> _future;
 
@@ -129,7 +138,7 @@ class _NetflixHomeScreenState extends State<NetflixHomeScreen> {
                             onTap: () {
                               Navigator.pop(sheetContext);
                               Navigator.push(
-                                this.context,
+                                context,
                                 MaterialPageRoute(
                                   builder: (_) => GenreResultsScreen(
                                     genre: genre,
@@ -154,8 +163,9 @@ class _NetflixHomeScreenState extends State<NetflixHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return Scaffold(
-      backgroundColor: AppColors.black,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -170,13 +180,19 @@ class _NetflixHomeScreenState extends State<NetflixHomeScreen> {
                   return const SizedBox(height: 420, child: LoadingView());
                 }
                 if (snapshot.hasError || snapshot.data == null) {
-                  return SizedBox(
-                    height: 320,
-                    child: ErrorView(
-                      message:
-                          "Couldn't load titles. Check your connection and try again.",
-                      onRetry: _retry,
-                    ),
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ..._ownRows(),
+                      SizedBox(
+                        height: 220,
+                        child: ErrorView(
+                          message:
+                              "Couldn't load more titles. Check your connection and try again.",
+                          onRetry: _retry,
+                        ),
+                      ),
+                    ],
                   );
                 }
                 return _content(snapshot.data!);
@@ -194,7 +210,7 @@ class _NetflixHomeScreenState extends State<NetflixHomeScreen> {
       padding: const EdgeInsets.fromLTRB(15, 10, 8, 0),
       child: Row(
         children: [
-          Image.asset("assets/netflix.png", height: 40),
+          const NightreelWordmark(),
           const Spacer(),
           IconButton(
             icon: const Icon(Icons.search, size: 27, color: Colors.white),
@@ -263,11 +279,7 @@ class _NetflixHomeScreenState extends State<NetflixHomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (hero != null) _hero(hero),
-        ValueListenableBuilder<List<Movie>>(
-          valueListenable: MyListService.instance.items,
-          builder: (context, items, __) =>
-              MovieRow(title: "My List", movies: items),
-        ),
+        ..._ownRows(),
         MovieRow(title: "Trending Now", movies: data.trending),
         MovieRow(title: "Popular", movies: data.popular),
         MovieRow(
@@ -282,6 +294,17 @@ class _NetflixHomeScreenState extends State<NetflixHomeScreen> {
       ],
     );
   }
+
+  /// Rows that work even when TMDB can't be reached.
+  List<Widget> _ownRows() => [
+        const ContinueWatchingRow(),
+        ValueListenableBuilder<List<Movie>>(
+          valueListenable: MyListService.instance.items,
+          builder: (context, items, __) =>
+              MovieRow(title: "Watch Later", movies: items),
+        ),
+        MovieRow(title: "Watch in full, free", movies: FreeCatalog.movies),
+      ];
 
   Widget _hero(Movie movie) {
     return SizedBox(
@@ -299,7 +322,7 @@ class _NetflixHomeScreenState extends State<NetflixHomeScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Colors.black87, Colors.black],
+                colors: [Colors.transparent, Color(0xDD0A0D1C), AppColors.background],
                 stops: [0.0, 0.8, 1.0],
               ),
             ),
@@ -328,31 +351,34 @@ class _NetflixHomeScreenState extends State<NetflixHomeScreen> {
                   style: const TextStyle(color: Colors.white70),
                 ),
                 const SizedBox(height: 14),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                // Wraps to a second line on narrow screens or with large text.
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
                         foregroundColor: Colors.black,
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
+                          horizontal: 14,
                           vertical: 10,
                         ),
                       ),
-                      onPressed: () => showPlaybackNotice(context),
+                      onPressed: () => playMovie(context, movie),
                       icon: const Icon(Icons.play_arrow),
                       label: const Text(
-                        "Play",
+                        "Trailer",
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),
-                    const SizedBox(width: 12),
                     TextButton.icon(
                       style: TextButton.styleFrom(
                         backgroundColor: AppColors.cardBg,
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
+                          horizontal: 12,
                           vertical: 10,
                         ),
                       ),
@@ -366,7 +392,6 @@ class _NetflixHomeScreenState extends State<NetflixHomeScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 4),
                     MyListButton(movie: movie),
                   ],
                 ),

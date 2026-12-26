@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:netflix_app/common/app_theme.dart';
 import 'package:netflix_app/model/movie_model.dart';
 import 'package:netflix_app/services/api_services.dart';
+import 'package:netflix_app/services/free_catalog.dart';
 import 'package:netflix_app/widgets/movie_grid.dart';
 import 'package:netflix_app/widgets/status_views.dart';
 
@@ -14,7 +15,12 @@ class SearchScreen extends StatefulWidget {
   State<SearchScreen> createState() => _SearchScreenState();
 }
 
-class _SearchScreenState extends State<SearchScreen> {
+class _SearchScreenState extends State<SearchScreen>
+    with AutomaticKeepAliveClientMixin {
+  // Keeps this tab's state when the user switches to another tab.
+  @override
+  bool get wantKeepAlive => true;
+
   final TextEditingController _controller = TextEditingController();
   Timer? _debounce;
   Future<List<Movie>>? _results;
@@ -24,10 +30,14 @@ class _SearchScreenState extends State<SearchScreen> {
     _debounce = Timer(const Duration(milliseconds: 400), () {
       final query = value.trim();
       setState(() {
-        _results = query.isEmpty ? null : ApiServices.search(query);
+        _results = query.isEmpty ? null : _search(query);
       });
     });
   }
+
+  /// Free films first, then TMDB.
+  Future<List<Movie>> _search(String query) async =>
+      [...FreeCatalog.search(query), ...await ApiServices.search(query)];
 
   void _clear() {
     _debounce?.cancel();
@@ -44,8 +54,9 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return Scaffold(
-      backgroundColor: AppColors.black,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -55,7 +66,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 controller: _controller,
                 onChanged: _onChanged,
                 textInputAction: TextInputAction.search,
-                cursorColor: AppColors.red,
+                cursorColor: AppColors.accent,
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
                   hintText: "Search movies and TV shows",

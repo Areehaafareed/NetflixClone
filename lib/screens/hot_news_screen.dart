@@ -14,7 +14,12 @@ class HotNewsScreen extends StatefulWidget {
   State<HotNewsScreen> createState() => _HotNewsScreenState();
 }
 
-class _HotNewsScreenState extends State<HotNewsScreen> {
+class _HotNewsScreenState extends State<HotNewsScreen>
+    with AutomaticKeepAliveClientMixin {
+  // Keeps this tab's state when the user switches to another tab.
+  @override
+  bool get wantKeepAlive => true;
+
   String _mediaType = "movie";
   late Future<List<Movie>> _future;
 
@@ -45,8 +50,9 @@ class _HotNewsScreenState extends State<HotNewsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return Scaffold(
-      backgroundColor: AppColors.black,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,10 +124,6 @@ class _NewsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateLine = movie.releaseDate.isEmpty
-        ? "Release date to be announced"
-        : "${movie.isTv ? "Airs" : "Releases"} ${movie.releaseDate}";
-
     return GestureDetector(
       onTap: () => openMovieDetails(context, movie),
       child: Column(
@@ -157,8 +159,8 @@ class _NewsTile extends StatelessWidget {
             ],
           ),
           Text(
-            dateLine,
-            style: const TextStyle(color: AppColors.red, fontWeight: FontWeight.w600),
+            movie.dateLine(DateTime.now()),
+            style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 4),
           Text(

@@ -62,4 +62,28 @@ void main() {
       expect(copy.mediaType, original.mediaType);
     });
   });
+
+  group('Movie.dateLine', () {
+    final now = DateTime(2026, 12, 26, 15);
+
+    Movie title(String type, String date) => Movie.fromJson({
+          'id': 1,
+          'title': 'T',
+          'release_date': date,
+        }, defaultType: type);
+
+    test('says a running show premiered, not that it airs', () {
+      expect(title('tv', '2017-12-01').dateLine(now), 'Premiered 2017-12-01');
+    });
+
+    test('treats today and later as upcoming', () {
+      expect(title('tv', '2027-01-15').dateLine(now), 'Premieres 2027-01-15');
+      expect(title('movie', '2026-12-26').dateLine(now), 'Releases 2026-12-26');
+    });
+
+    test('handles released movies and missing dates', () {
+      expect(title('movie', '2026-12-25').dateLine(now), 'Released 2026-12-25');
+      expect(title('movie', '').dateLine(now), 'Release date to be announced');
+    });
+  });
 }

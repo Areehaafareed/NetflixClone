@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:netflix_app/common/app_theme.dart';
+import 'package:netflix_app/screens/account_screen.dart';
 import 'package:netflix_app/screens/hot_news_screen.dart';
 import 'package:netflix_app/screens/netflix_home_screen.dart';
 import 'package:netflix_app/screens/search_screen.dart';
@@ -9,17 +11,20 @@ class AppNavbarScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         bottomNavigationBar: Container(
-          color: Colors.black,
+          color: AppColors.background,
           height: 72,
           child: const TabBar(
             tabs: [
               Tab(icon: Icon(Icons.home), text: "Home"),
               Tab(icon: Icon(Icons.search), text: "Search"),
               Tab(icon: Icon(Icons.photo_library_outlined), text: "Hot News"),
+              Tab(icon: Icon(Icons.person_outline), text: "My Nightreel"),
             ],
+            labelPadding: EdgeInsets.zero,
+            labelStyle: TextStyle(fontSize: 12.5),
             unselectedLabelColor: Colors.grey,
             labelColor: Colors.white,
             indicatorColor: Colors.transparent,
@@ -32,6 +37,7 @@ class AppNavbarScreen extends StatelessWidget {
             NetflixHomeScreen(),
             SearchScreen(),
             HotNewsScreen(),
+            AccountScreen(),
           ],
         ),
       ),

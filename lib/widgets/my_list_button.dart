@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:netflix_app/model/movie_model.dart';
 import 'package:netflix_app/services/my_list_service.dart';
 
-/// Adds/removes a title from My List and updates its icon live.
+/// Adds a title to Watch Later or removes it, and updates its icon live.
 class MyListButton extends StatelessWidget {
   final Movie movie;
 
@@ -19,9 +19,12 @@ class MyListButton extends StatelessWidget {
         return TextButton.icon(
           onPressed: () => service.toggle(movie),
           icon: Icon(saved ? Icons.check : Icons.add, color: Colors.white),
-          label: const Text(
-            "My List",
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          label: Text(
+            saved ? "Saved" : "Watch Later",
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         );
       },

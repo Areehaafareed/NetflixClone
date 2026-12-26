@@ -41,7 +41,7 @@ class _GenreResultsScreenState extends State<GenreResultsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.black,
+      backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(widget.genre.name)),
       body: FutureBuilder<List<Movie>>(
         future: _future,

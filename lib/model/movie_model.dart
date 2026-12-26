@@ -95,6 +95,20 @@ class Movie {
 
   String get year => releaseDate.length >= 4 ? releaseDate.substring(0, 4) : "";
 
+  /// e.g. "Releases 2027-01-15" or, for a show that already started,
+  /// "Premiered 2017-12-01". TMDB lists only give a show's first air date,
+  /// not the date of its next episode.
+  String dateLine(DateTime now) {
+    if (releaseDate.isEmpty) return "Release date to be announced";
+    final date = DateTime.tryParse(releaseDate);
+    final isPast =
+        date != null && date.isBefore(DateTime(now.year, now.month, now.day));
+    final verb = isTv
+        ? (isPast ? "Premiered" : "Premieres")
+        : (isPast ? "Released" : "Releases");
+    return "$verb $releaseDate";
+  }
+
   /// e.g. "2024  •  Movie  •  ★ 7.8"
   String get metaLine => [
         if (year.isNotEmpty) year,
