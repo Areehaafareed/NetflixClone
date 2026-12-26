@@ -21,7 +21,7 @@ class AppNavbarScreen extends StatelessWidget {
               Tab(icon: Icon(Icons.home), text: "Home"),
               Tab(icon: Icon(Icons.search), text: "Search"),
               Tab(icon: Icon(Icons.photo_library_outlined), text: "Hot News"),
-              Tab(icon: Icon(Icons.person_outline), text: "My Nightreel"),
+              Tab(icon: Icon(Icons.person_outline), text: "Profile"),
             ],
             labelPadding: EdgeInsets.zero,
             labelStyle: TextStyle(fontSize: 12.5),

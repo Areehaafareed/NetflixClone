@@ -58,20 +58,31 @@ class _SeasonEpisodesState extends State<SeasonEpisodes> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-          child: DropdownButton<Season>(
-            value: _season,
-            onChanged: _pick,
-            dropdownColor: AppColors.cardBg,
-            underline: const SizedBox.shrink(),
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
+          // As wide as the longest name, but never wider than the page.
+          child: IntrinsicWidth(
+            child: DropdownButton<Season>(
+              value: _season,
+              onChanged: _pick,
+              isExpanded: true,
+              dropdownColor: AppColors.cardBg,
+              underline: const SizedBox.shrink(),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+              items: [
+                for (final season in widget.seasons)
+                  DropdownMenuItem(
+                    value: season,
+                    child: Text(
+                      season.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
             ),
-            items: [
-              for (final season in widget.seasons)
-                DropdownMenuItem(value: season, child: Text(season.name)),
-            ],
           ),
         ),
         const Padding(

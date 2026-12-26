@@ -141,28 +141,34 @@ class _NewsTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  movie.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+          Text(
+            movie.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          // The button moves to its own line when both don't fit.
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  movie.dateLine(DateTime.now()),
                   style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                    color: AppColors.accent,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-              ),
-              MyListButton(movie: movie),
-            ],
+                MyListButton(movie: movie),
+              ],
+            ),
           ),
-          Text(
-            movie.dateLine(DateTime.now()),
-            style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 4),
           Text(
             movie.overview,
             maxLines: 3,

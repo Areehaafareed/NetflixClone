@@ -70,6 +70,7 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   # Every file is listed by name, so unused files are not shipped in the app.
   assets:
+    - assets/audio/opening.m4a
     - assets/fonts/OFL.txt
 
   fonts:

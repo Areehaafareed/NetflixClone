@@ -45,9 +45,15 @@ class _TrailerScreenState extends State<TrailerScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          YoutubePlayer(
-            controller: _controller,
-            backgroundColor: Colors.black,
+          // Shrinks to the space left when the phone is on its side.
+          Flexible(
+            child: Center(
+              heightFactor: 1,
+              child: YoutubePlayer(
+                controller: _controller,
+                backgroundColor: Colors.black,
+              ),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.all(16),
@@ -56,6 +62,8 @@ class _TrailerScreenState extends State<TrailerScreen> {
               children: [
                 Text(
                   widget.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 20,

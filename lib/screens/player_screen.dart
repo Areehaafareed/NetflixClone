@@ -113,6 +113,8 @@ class _PlayerScreenState extends State<PlayerScreen>
 
     final next = VideoPlayerController.networkUrl(
       Uri.parse(_video.files[quality]!),
+      // The opening sound lets other audio play on; a film should not.
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: false),
     );
     try {
       await next.initialize();
@@ -366,41 +368,43 @@ class _PlayerScreenState extends State<PlayerScreen>
               ],
             ),
             const Spacer(),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  Text(
-                    formatClock(Duration(milliseconds: position.round())),
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                  Expanded(
-                    child: Slider(
-                      max: length == 0 ? 1 : length,
-                      value: position,
-                      semanticFormatterCallback: (v) =>
-                          formatClock(Duration(milliseconds: v.round())),
-                      onChanged: (v) => setState(() => _dragging = v),
-                      onChangeEnd: (v) {
-                        setState(() => _dragging = null);
-                        _seek(Duration(milliseconds: v.round()));
-                      },
+            // Very large times would leave no room for the slider.
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.3,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    Text(
+                      formatClock(Duration(milliseconds: position.round())),
+                      style: const TextStyle(color: Colors.white),
                     ),
-                  ),
-                  Text(
-                    formatClock(value.duration),
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                  if (_hasNext)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: TextButton.icon(
-                        onPressed: _playNext,
-                        icon: const Icon(Icons.skip_next),
-                        label: const Text("Next"),
+                    Expanded(
+                      child: Slider(
+                        max: length == 0 ? 1 : length,
+                        value: position,
+                        semanticFormatterCallback: (v) =>
+                            formatClock(Duration(milliseconds: v.round())),
+                        onChanged: (v) => setState(() => _dragging = v),
+                        onChangeEnd: (v) {
+                          setState(() => _dragging = null);
+                          _seek(Duration(milliseconds: v.round()));
+                        },
                       ),
                     ),
-                ],
+                    Text(
+                      formatClock(value.duration),
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                    if (_hasNext)
+                      IconButton(
+                        tooltip: "Next episode",
+                        color: Colors.white,
+                        icon: const Icon(Icons.skip_next),
+                        onPressed: _playNext,
+                      ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 8),

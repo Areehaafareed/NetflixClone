@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:netflix_app/common/app_theme.dart';
+import 'package:netflix_app/services/opening_sound.dart';
 import 'package:netflix_app/widgets/nightreel_logo.dart';
 
 /// The opening animation. A strip of film winds itself into a full moon, a
@@ -42,17 +43,38 @@ class _SplashScreenState extends State<SplashScreen>
     duration: const Duration(milliseconds: 850),
   );
   final _name = _NameLetters("nightreel", fontSize: 31);
+  final _sound = OpeningSound();
 
   @override
   void initState() {
     super.initState();
     // Wait for the first frame, so that a slow start doesn't skip the opening.
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _open());
+  }
+
+  Future<void> _open() async {
+    if (!mounted) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _intro.value = 1;
+    } else {
+      // Start picture and sound together, but don't hold the app up for long.
+      final loading = _sound.load();
+      await loading.timeout(
+        const Duration(milliseconds: 500),
+        onTimeout: () => loading.then((_) => _joinLate()).ignore(),
+      );
       if (!mounted) return;
-      if (MediaQuery.disableAnimationsOf(context)) _intro.value = 1;
-      await _intro.forward().orCancel.catchError((_) {});
-      if (mounted) widget.onIntroEnd();
-    });
+      _sound.play();
+    }
+    await _intro.forward().orCancel.catchError((_) {});
+    if (mounted) widget.onIntroEnd();
+  }
+
+  /// Sound that loaded late picks up where the picture is, unless the moment
+  /// it builds up to has already passed.
+  void _joinLate() {
+    if (!mounted || _intro.value > _SplashPainter._play.begin) return;
+    _sound.play(from: _intro.lastElapsedDuration ?? Duration.zero);
   }
 
   @override
@@ -71,6 +93,7 @@ class _SplashScreenState extends State<SplashScreen>
     _intro.dispose();
     _exit.dispose();
     _name.dispose();
+    _sound.dispose();
     super.dispose();
   }
 
